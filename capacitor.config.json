@@ -1,0 +1,8 @@
+{
+  "appId": "com.tuan.sothuchi",
+  "appName": "Sổ Thu Chi",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
