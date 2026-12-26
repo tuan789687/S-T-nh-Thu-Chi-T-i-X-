@@ -5,351 +5,239 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Sổ Thu Chi Giao Hàng</title>
   <style>
-    :root {
-      --bg: #f3f5f8;
-      --card: #ffffff;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --primary: #0f172a;
-      --green: #15803d;
-      --green-bg: #dcfce7;
-      --red: #b91c1c;
-      --red-bg: #fee2e2;
-      --border: #e2e8f0;
-    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      display: flex;
-      justify-content: center;
-    }
-    .app {
-      width: 100%;
-      max-width: 480px;
-      min-height: 100dvh;
-      background: var(--bg);
-      padding-bottom: 36px;
-    }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: var(--primary);
-      color: #fff;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f3f5f8; color: #0f172a; }
+    .app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 32px; }
+    #errBox { display: none; background: #fee2e2; color: #b91c1c; padding: 10px 14px; font-size: 13px; font-weight: 600; border-bottom: 1px solid #fecaca; }
+    header { background: #0f172a; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
     header h1 { margin: 0; font-size: 17px; }
     header p { margin: 2px 0 0; font-size: 12px; color: #cbd5e1; }
-    .btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--ink);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .btn-dark { background: #1e293b; color: #fff; border-color: #1e293b; }
-    .btn-danger { background: var(--red-bg); color: var(--red); border-color: #fecaca; }
-    .card {
-      background: var(--card);
-      margin: 12px;
-      padding: 14px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-    }
-    .label-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      letter-spacing: 0.3px;
-    }
-    .badge {
-      background: var(--green-bg);
-      color: var(--green);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-    }
-    input[type="date"], input[type="text"], input[type="number"] {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid #cbd5e1;
-      font-size: 16px;
-      color: var(--ink);
-      background: #fff;
-    }
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .quick-btn {
-      padding: 10px 6px;
-      border-radius: 10px;
-      border: 1px solid #bbf7d0;
-      background: #f0fdf4;
-      color: var(--green);
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .quick-btn.clear {
-      background: var(--red-bg);
-      color: var(--red);
-      border-color: #fecaca;
-    }
-    .summary-green {
-      margin-top: 12px;
-      background: var(--green);
-      color: #fff;
-      padding: 14px 16px;
-      border-radius: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-    }
-    .summary-green .val { font-size: 24px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .sub-box {
-      margin-top: 10px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-    }
-    .net-card {
-      background: #0f172a;
-      color: #fff;
-      margin: 12px;
-      padding: 16px;
-      border-radius: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .net-card .val { font-size: 28px; font-weight: 800; color: #4ade80; }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 12px 12px; }
-    .history-item {
-      border-top: 1px solid var(--border);
-      padding: 10px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-    }
-    .history-item:first-child { border-top: 0; }
-    .small { font-size: 12px; color: var(--muted); }
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--green);
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-      padding: 0;
-    }
+    .card { background: #fff; margin: 12px; padding: 14px; border-radius: 14px; border: 1px solid #e2e8f0; }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: #64748b; }
+    .badge { background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 999px; }
+    input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 16px; color: #0f172a; background: #fff; }
+    .qgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .qbtn { padding: 10px 0; border-radius: 10px; border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d; font-weight: 700; font-size: 14px; }
+    .qbtn.del { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .sum-green { margin-top: 12px; background: #15803d; color: #fff; padding: 14px 16px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .sum-green .v { font-size: 24px; }
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sub { margin-top: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; font-weight: 700; }
+    .net { background: #0f172a; color: #fff; margin: 12px; padding: 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .net .v { font-size: 28px; font-weight: 800; color: #4ade80; }
+    .btn { border: 1px solid #cbd5e1; background: #fff; color: #0f172a; border-radius: 10px; padding: 10px 12px; font-weight: 700; font-size: 14px; }
+    .btn-dark { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 12px 12px; }
+    .h-item { border-top: 1px solid #e2e8f0; padding: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+    .h-item:first-child { border-top: 0; }
+    .muted { font-size: 12px; color: #64748b; }
   </style>
 </head>
 <body>
   <div class="app">
+    <div id="errBox"></div>
     <header>
       <div>
         <h1>Sổ Thu Chi Giao Hàng</h1>
         <p>Đơn vị tính: nghìn đồng (k)</p>
       </div>
-      <button class="btn" id="btnNewShift" type="button">Ca mới</button>
+      <button class="btn btn-sm" type="button" onclick="newShift()">Ca mới</button>
     </header>
 
-    <section class="card">
-      <div class="label-row"><span>1. NGÀY GIAO HÀNG</span></div>
-      <input type="date" id="dateInput" />
-    </section>
+    <div class="card">
+      <div class="row"><span>1. NGÀY GIAO HÀNG</span></div>
+      <input type="date" id="dateInput" oninput="calc()" />
+    </div>
 
-    <section class="card">
-      <div class="label-row">
+    <div class="card">
+      <div class="row">
         <span>2. TIỀN THU CÁC ĐƠN (K)</span>
         <span class="badge" id="orderCount">0 đơn</span>
       </div>
-      <input type="text" id="ordersInput" inputmode="text" placeholder="Ví dụ: 20+33+25" />
-      <div class="quick-grid">
-        <button class="quick-btn" type="button" data-add="10">+10</button>
-        <button class="quick-btn" type="button" data-add="15">+15</button>
-        <button class="quick-btn" type="button" data-add="20">+20</button>
-        <button class="quick-btn" type="button" data-add="25">+25</button>
-        <button class="quick-btn" type="button" data-add="30">+30</button>
-        <button class="quick-btn" type="button" data-add="35">+35</button>
-        <button class="quick-btn" type="button" data-add="50">+50</button>
-        <button class="quick-btn clear" type="button" id="btnClearOrders">Xóa</button>
+      <input type="text" id="ordersInput" placeholder="Ví dụ: 20+33+25" oninput="calc()" />
+      <div class="qgrid">
+        <button class="qbtn" type="button" onclick="addOrder(10)">+10</button>
+        <button class="qbtn" type="button" onclick="addOrder(15)">+15</button>
+        <button class="qbtn" type="button" onclick="addOrder(20)">+20</button>
+        <button class="qbtn" type="button" onclick="addOrder(25)">+25</button>
+        <button class="qbtn" type="button" onclick="addOrder(30)">+30</button>
+        <button class="qbtn" type="button" onclick="addOrder(35)">+35</button>
+        <button class="qbtn" type="button" onclick="addOrder(50)">+50</button>
+        <button class="qbtn del" type="button" onclick="clearOrders()">Xóa</button>
       </div>
-      <div class="summary-green">
+      <div class="sum-green">
         <span>TỔNG THU CÁC ĐƠN</span>
-        <span class="val" id="ordersTotalText">0k</span>
+        <span class="v" id="ordersTotal">0k</span>
       </div>
-    </section>
-
-    <section class="card">
-      <div class="label-row"><span>3. CHI PHÍ TRỪ VÀO TỔNG (K)</span></div>
-      <div class="grid-2">
-        <div>
-          <div class="label-row"><span>Xăng</span></div>
-          <input type="number" id="gasInput" inputmode="decimal" value="0" />
-        </div>
-        <div>
-          <div class="label-row">
-            <span>5G</span>
-            <button class="link-btn" type="button" id="btnReset5G">Reset 6k</button>
-          </div>
-          <input type="number" id="g5Input" inputmode="decimal" value="6" />
-        </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="label-row"><span>4. VÍ APP (ĐẦU NGÀY - CUỐI NGÀY)</span></div>
-      <div class="grid-2">
-        <div>
-          <div class="label-row"><span>Ví đầu ngày</span></div>
-          <input type="number" id="walletStartInput" inputmode="decimal" placeholder="0" />
-        </div>
-        <div>
-          <div class="label-row"><span>Ví cuối ngày</span></div>
-          <input type="number" id="walletEndInput" inputmode="decimal" placeholder="0" />
-        </div>
-      </div>
-      <div class="sub-box">
-        <span>Tổng ví app đã trừ</span>
-        <span id="walletDiffText" style="color:#1d4ed8;">0k</span>
-      </div>
-    </section>
-
-    <section class="net-card">
-      <div>
-        <div style="font-size:12px;color:#cbd5e1;font-weight:700;">THỰC THU CUỐI CÙNG</div>
-        <div class="small" id="formulaHint">0 - 0 - 6 - 0</div>
-      </div>
-      <div class="val" id="netTotalText">-6k</div>
-    </section>
-
-    <div class="actions">
-      <button class="btn btn-dark" id="btnSave" type="button">Lưu ca</button>
-      <button class="btn" id="btnExport" type="button">Xuất CSV</button>
     </div>
 
-    <section class="card">
-      <div class="label-row">
-        <span>LỊCH SỬ ĐÃ LƯU</span>
-        <span id="historyCount">0 ca</span>
+    <div class="card">
+      <div class="row"><span>3. CHI PHÍ TRỪ VÀO TỔNG (K)</span></div>
+      <div class="g2">
+        <div>
+          <div class="row"><span>Xăng</span></div>
+          <input type="number" id="gasInput" value="0" oninput="calc()" />
+        </div>
+        <div>
+          <div class="row">
+            <span>5G</span>
+            <button type="button" onclick="reset5G()" style="border:0;background:none;color:#15803d;font-weight:700;padding:0;">Reset 6k</button>
+          </div>
+          <input type="number" id="g5Input" value="6" oninput="calc()" />
+        </div>
       </div>
-      <div id="historyList"><div class="small">Chưa có bản ghi nào.</div></div>
-    </section>
+    </div>
+
+    <div class="card">
+      <div class="row"><span>4. VÍ APP (ĐẦU NGÀY - CUỐI NGÀY)</span></div>
+      <div class="g2">
+        <div>
+          <div class="row"><span>Ví đầu ngày</span></div>
+          <input type="number" id="wStartInput" placeholder="0" oninput="calc()" />
+        </div>
+        <div>
+          <div class="row"><span>Ví cuối ngày</span></div>
+          <input type="number" id="wEndInput" placeholder="0" oninput="calc()" />
+        </div>
+      </div>
+      <div class="sub">
+        <span>Tổng ví app đã trừ</span>
+        <span id="walletDiff" style="color:#1d4ed8;">0k</span>
+      </div>
+    </div>
+
+    <div class="net">
+      <div>
+        <div style="font-size:12px;color:#cbd5e1;font-weight:700;">THỰC THU CUỐI CÙNG</div>
+        <div class="muted" id="hint">0 - 0 - 6 - 0</div>
+      </div>
+      <div class="v" id="netTotal">-6k</div>
+    </div>
+
+    <div class="acts">
+      <button class="btn btn-dark" type="button" onclick="saveShift()">Lưu ca</button>
+      <button class="btn" type="button" onclick="exportCSV()">Xuất CSV</button>
+    </div>
+
+    <div class="card">
+      <div class="row"><span>LỊCH SỬ ĐÃ LƯU</span><span id="hCount">0 ca</span></div>
+      <div id="hList" class="muted">Chưa có bản ghi nào.</div>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "so_thu_chi_giao_hang_v1";
-    const $ = (id) => document.getElementById(id);
+    window.onerror = function (msg) {
+      var b = document.getElementById("errBox");
+      b.style.display = "block";
+      b.textContent = "Lỗi JS: " + msg;
+    };
 
-    const todayISO = () => {
-      const d = new Date();
-      const pad = (n) => String(n).padStart(2, "0");
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };  const parseOrders = (expr) => { const clean = String(expr \vert{}\vert{} "").replace(/\s+/g, ""); if (!clean) return { sum: 0, count: 0 }; const parts = clean.split("+").filter(Boolean); let sum = 0, count = 0; for (const p of parts) { const n = Number(p); if (Number.isFinite(n)) { sum += n; count += 1; } } return { sum, count }; };  const fmtK = (n) => `${Number.isInteger(n) ? n : Number(n.toFixed(2))}k`;
+    var KEY = "so_thu_chi_v2";
+    function g(id) { return document.getElementById(id); }
+    function fmt(n) { return (Math.round(n * 100) / 100) + "k"; }
+    function today() {
+      var d = new Date();
+      var p = function (x) { return (x < 10 ? "0" : "") + x; };
+      return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+    }
 
-    const recalc = () => {
-      const { sum: ordersSum, count } = parseOrders($("ordersInput").value);
-      const gas = Number($("gasInput").value) || 0;
-      const g5 = Number($("g5Input").value) || 0;
-      const wStart = Number($("walletStartInput").value) || 0;
-      const wEnd = Number($("walletEndInput").value) || 0;
-      const walletDiff = wStart - wEnd;
-      const net = ordersSum - gas - g5 - walletDiff;
-
-      $("orderCount").textContent = `${count} đơn`; $("ordersTotalText").textContent = fmtK(ordersSum); $("walletDiffText").textContent = fmtK(walletDiff); $("formulaHint").textContent = `${ordersSum} - ${gas} -${g5} - ${walletDiff}`; $("netTotalText").textContent = fmtK(net); $("netTotalText").style.color = net >= 0 ? "#4ade80" : "#f87171";  return { date: $("dateInput").value \vert{}\vert{} todayISO(), ordersRaw: $("ordersInput").value, ordersSum, count, gas, g5, wStart, wEnd, walletDiff, net }; };  const loadHistory = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) \vert{}\vert{} "[]"); } catch { return []; } };  const saveHistory = (items) => { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); renderHistory(); };  const renderHistory = () => { const items = loadHistory(); $("historyCount").textContent = `${items.length} ca`;
-      if (!items.length) {
-        $("historyList").innerHTML = `<div class="small">Chưa có bản ghi nào.</div>`;
-        return;
+    function parseOrders(s) {
+      var clean = String(s || "").replace(/\s+/g, "");
+      if (!clean) return { sum: 0, count: 0 };
+      var arr = clean.split("+");
+      var sum = 0, count = 0;
+      for (var i = 0; i < arr.length; i++) {
+        if (!arr[i]) continue;
+        var v = parseFloat(arr[i].replace(",", "."));
+        if (!isNaN(v)) { sum += v; count++; }
       }
-      $("historyList").innerHTML = items.map((it, idx) => `
-        <div class="history-item">
-          <div>
-            <div><strong>${it.date}</strong> · <span style="color:#15803d;font-weight:700;">Thực thu ${fmtK(it.net)}</span></div>
-            <div class="small">Đơn: ${it.ordersRaw \vert{}\vert{} 0} (${fmtK(it.ordersSum)}) · Xăng ${it.gas} · 5G${it.g5} · Ví ${it.wStart}-${it.wEnd}</div>
-          </div>
-          <button class="btn btn-danger" type="button" onclick="deleteRecord(${idx})">Xóa</button>
-        </div>
-      `).join("");
-    };
+      return { sum: sum, count: count };
+    }
 
-    window.deleteRecord = (idx) => {
-      const items = loadHistory();
-      items.splice(idx, 1);
-      saveHistory(items);
-    };
+    function calc() {
+      var o = parseOrders(g("ordersInput").value);
+      var gas = parseFloat(g("gasInput").value) || 0;
+      var g5 = parseFloat(g("g5Input").value) || 0;
+      var ws = parseFloat(g("wStartInput").value) || 0;
+      var we = parseFloat(g("wEndInput").value) || 0;
+      var wd = ws - we;
+      var net = o.sum - gas - g5 - wd;
 
-    document.querySelectorAll("[data-add]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const val = btn.getAttribute("data-add");
-        const cur = $("ordersInput").value.trim();
-        $("ordersInput").value = cur ? `${cur}+${val}` : val;
-        recalc();
-      });
-    });
+      g("orderCount").textContent = o.count + " đơn";
+      g("ordersTotal").textContent = fmt(o.sum);
+      g("walletDiff").textContent = fmt(wd);
+      g("hint").textContent = o.sum + " - " + gas + " - " + g5 + " - " + wd;
+      g("netTotal").textContent = fmt(net);
+      g("netTotal").style.color = net >= 0 ? "#4ade80" : "#f87171";
+      return { date: g("dateInput").value || today(), raw: g("ordersInput").value, sum: o.sum, gas: gas, g5: g5, ws: ws, we: we, wd: wd, net: net };
+    }
 
-    $("btnClearOrders").addEventListener("click", () => { $("ordersInput").value = ""; recalc(); });
-    $("btnReset5G").addEventListener("click", () => { $("g5Input").value = "6"; recalc(); });
-    $("btnNewShift").addEventListener("click", () => {
-      $("ordersInput").value = "";
-      $("gasInput").value = "0";
-      $("g5Input").value = "6";
-      $("walletStartInput").value = "";
-      $("walletEndInput").value = "";
-      recalc();
-    });
+    function addOrder(n) {
+      var cur = g("ordersInput").value.trim();
+      g("ordersInput").value = cur ? (cur + "+" + n) : String(n);
+      calc();
+    }
+    function clearOrders() { g("ordersInput").value = ""; calc(); }
+    function reset5G() { g("g5Input").value = "6"; calc(); }
+    function newShift() {
+      g("ordersInput").value = "";
+      g("gasInput").value = "0";
+      g("g5Input").value = "6";
+      g("wStartInput").value = "";
+      g("wEndInput").value = "";
+      calc();
+    }
 
-    ["ordersInput", "gasInput", "g5Input", "walletStartInput", "walletEndInput", "dateInput"].forEach((id) => {
-      $(id).addEventListener("input", recalc);
-      $(id).addEventListener("change", recalc);
-    });
-
-    $("btnSave").addEventListener("click", () => {
-      const data = recalc();
-      const items = loadHistory();
-      items.unshift({ ...data, id: Date.now() });
-      saveHistory(items);
+    function getList() {
+      try { return JSON.parse(localStorage.getItem(KEY) || "[]"); }
+      catch (e) { return []; }
+    }
+    function render() {
+      var list = getList();
+      g("hCount").textContent = list.length + " ca";
+      if (!list.length) { g("hList").innerHTML = "Chưa có bản ghi nào."; return; }
+      var html = "";
+      for (var i = 0; i < list.length; i++) {
+        var it = list[i];
+        html += '<div class="h-item"><div><strong>' + it.date + '</strong> · <span style="color:#15803d;font-weight:700;">' + fmt(it.net) + '</span>' +
+                '<div class="muted">Đơn: ' + (it.raw || 0) + ' (' + fmt(it.sum) + ') · Xăng ' + it.gas + ' · 5G ' + it.g5 + ' · Ví ' + it.ws + '-' + it.we + '</div></div>' +
+                '<button class="btn btn-sm" type="button" style="background:#fee2e2;color:#b91c1c;border-color:#fecaca;" onclick="delItem(' + i + ')">Xóa</button></div>';
+      }
+      g("hList").innerHTML = html;
+    }
+    function saveShift() {
+      var d = calc();
+      var list = getList();
+      list.unshift(d);
+      localStorage.setItem(KEY, JSON.stringify(list));
+      render();
       alert("Đã lưu ca!");
-    });
-
-    $("btnExport").addEventListener("click", () => {
-      const items = loadHistory();
-      if (!items.length) return alert("Chưa có dữ liệu để xuất.");
-      const header = ["Ngay", "Don_nhap", "Tong_don_k", "Xang_k", "5G_k", "Vi_dau_k", "Vi_cuoi_k", "Chenh_lech_vi_k", "Thuc_thu_k"];
-      const rows = items.map((i) => [i.date, `"${(i.ordersRaw \vert{}\vert{} "").replace(/"/g, '""')}"`, i.ordersSum, i.gas, i.g5, i.wStart, i.wEnd, i.walletDiff, i.net].join(",")); const csv = "\uFEFF" + [header.join(","), ...rows].join("\n"); const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `so-thu-chi-${todayISO()}.csv`;
+    }
+    function delItem(i) {
+      var list = getList();
+      list.splice(i, 1);
+      localStorage.setItem(KEY, JSON.stringify(list));
+      render();
+    }
+    function exportCSV() {
+      var list = getList();
+      if (!list.length) { alert("Chưa có dữ liệu."); return; }
+      var lines = ["Ngay,Don,Tong_don_k,Xang_k,5G_k,Vi_dau_k,Vi_cuoi_k,Tong_vi_k,Thuc_thu_k"];
+      for (var i = 0; i < list.length; i++) {
+        var x = list[i];
+        lines.push([x.date, '"' + (x.raw || "").replace(/"/g, '""') + '"', x.sum, x.gas, x.g5, x.ws, x.we, x.wd, x.net].join(","));
+      }
+      var blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "so-thu-chi-" + today() + ".csv";
       a.click();
-      URL.revokeObjectURL(url);
-    });
+    }
 
-    $("dateInput").value = todayISO();
-    recalc();
-    renderHistory();
+    g("dateInput").value = today();
+    calc();
+    render();
   </script>
 </body>
 </html>
