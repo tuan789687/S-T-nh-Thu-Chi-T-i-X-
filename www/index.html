@@ -7,15 +7,17 @@
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f3f5f8; color: #0f172a; }
-    .app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 32px; }
-    #errBox { display: none; background: #fee2e2; color: #b91c1c; padding: 10px 14px; font-size: 13px; font-weight: 600; border-bottom: 1px solid #fecaca; }
-    header { background: #0f172a; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 36px; }
+    #errBox { display: none; background: #fee2e2; color: #b91c1c; padding: 10px 14px; font-size: 13px; font-weight: 600; }
+    header { background: #0f172a; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
     header h1 { margin: 0; font-size: 17px; }
     header p { margin: 2px 0 0; font-size: 12px; color: #cbd5e1; }
     .card { background: #fff; margin: 12px; padding: 14px; border-radius: 14px; border: 1px solid #e2e8f0; }
     .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: #64748b; }
     .badge { background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 999px; }
     input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 16px; color: #0f172a; background: #fff; }
+    .entry-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .expr-box { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #f8fafc; border: 1px dashed #cbd5e1; font-size: 14px; font-weight: 700; color: #334155; word-break: break-all; }
     .qgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
     .qbtn { padding: 10px 0; border-radius: 10px; border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d; font-weight: 700; font-size: 14px; }
     .qbtn.del { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
@@ -26,12 +28,15 @@
     .net { background: #0f172a; color: #fff; margin: 12px; padding: 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; }
     .net .v { font-size: 28px; font-weight: 800; color: #4ade80; }
     .btn { border: 1px solid #cbd5e1; background: #fff; color: #0f172a; border-radius: 10px; padding: 10px 12px; font-weight: 700; font-size: 14px; }
+    .btn-green { background: #15803d; color: #fff; border-color: #15803d; padding: 12px 14px; }
     .btn-dark { background: #0f172a; color: #fff; border-color: #0f172a; }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
     .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 12px 12px; }
     .h-item { border-top: 1px solid #e2e8f0; padding: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
     .h-item:first-child { border-top: 0; }
     .muted { font-size: 12px; color: #64748b; }
+    .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 50; }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
@@ -40,22 +45,26 @@
     <header>
       <div>
         <h1>Sổ Thu Chi Giao Hàng</h1>
-        <p>Đơn vị tính: nghìn đồng (k)</p>
+        <p id="saveStatus">Đơn vị: k · Tự lưu nháp khi gõ</p>
       </div>
       <button class="btn btn-sm" type="button" onclick="newShift()">Ca mới</button>
     </header>
 
     <div class="card">
       <div class="row"><span>1. NGÀY GIAO HÀNG</span></div>
-      <input type="date" id="dateInput" oninput="calc()" />
+      <input type="date" id="dateInput" onchange="onAnyChange()" />
     </div>
 
     <div class="card">
       <div class="row">
-        <span>2. TIỀN THU CÁC ĐƠN (K)</span>
+        <span>2. NHẬP TIỀN TỪNG ĐƠN (BÀN PHÍM SỐ)</span>
         <span class="badge" id="orderCount">0 đơn</span>
       </div>
-      <input type="text" id="ordersInput" placeholder="Ví dụ: 20+33+25" oninput="calc()" />
+      <div class="entry-row">
+        <input type="number" id="orderEntryInput" inputmode="decimal" step="any" placeholder="Nhập tiền 1 đơn rồi bấm + / Enter" onkeydown="handleOrderKey(event)" />
+        <button class="btn btn-green" type="button" onclick="commitOrderInput()">+ Đơn</button>
+      </div>
+      <div class="expr-box" id="ordersExpr">Chưa có đơn nào</div>
       <div class="qgrid">
         <button class="qbtn" type="button" onclick="addOrder(10)">+10</button>
         <button class="qbtn" type="button" onclick="addOrder(15)">+15</button>
@@ -64,7 +73,7 @@
         <button class="qbtn" type="button" onclick="addOrder(30)">+30</button>
         <button class="qbtn" type="button" onclick="addOrder(35)">+35</button>
         <button class="qbtn" type="button" onclick="addOrder(50)">+50</button>
-        <button class="qbtn del" type="button" onclick="clearOrders()">Xóa</button>
+        <button class="qbtn del" type="button" onclick="undoOrClear()">Xóa 1 đơn</button>
       </div>
       <div class="sum-green">
         <span>TỔNG THU CÁC ĐƠN</span>
@@ -77,14 +86,14 @@
       <div class="g2">
         <div>
           <div class="row"><span>Xăng</span></div>
-          <input type="number" id="gasInput" value="0" oninput="calc()" />
+          <input type="number" id="gasInput" inputmode="decimal" value="0" oninput="onAnyChange()" />
         </div>
         <div>
           <div class="row">
             <span>5G</span>
             <button type="button" onclick="reset5G()" style="border:0;background:none;color:#15803d;font-weight:700;padding:0;">Reset 6k</button>
           </div>
-          <input type="number" id="g5Input" value="6" oninput="calc()" />
+          <input type="number" id="g5Input" inputmode="decimal" value="6" oninput="onAnyChange()" />
         </div>
       </div>
     </div>
@@ -94,11 +103,11 @@
       <div class="g2">
         <div>
           <div class="row"><span>Ví đầu ngày</span></div>
-          <input type="number" id="wStartInput" placeholder="0" oninput="calc()" />
+          <input type="number" id="wStartInput" inputmode="decimal" placeholder="0" oninput="onAnyChange()" />
         </div>
         <div>
           <div class="row"><span>Ví cuối ngày</span></div>
-          <input type="number" id="wEndInput" placeholder="0" oninput="calc()" />
+          <input type="number" id="wEndInput" inputmode="decimal" placeholder="0" oninput="onAnyChange()" />
         </div>
       </div>
       <div class="sub">
@@ -125,6 +134,7 @@
       <div id="hList" class="muted">Chưa có bản ghi nào.</div>
     </div>
   </div>
+  <div class="toast" id="toast">Đã tự lưu nháp</div>
 
   <script>
     window.onerror = function (msg) {
@@ -133,7 +143,11 @@
       b.textContent = "Lỗi JS: " + msg;
     };
 
-    var KEY = "so_thu_chi_v2";
+    var KEY_HISTORY = "so_thu_chi_v2";
+    var KEY_DRAFT = "so_thu_chi_draft_v2";
+    var orders = [];
+    var toastTimer = null;
+
     function g(id) { return document.getElementById(id); }
     function fmt(n) { return (Math.round(n * 100) / 100) + "k"; }
     function today() {
@@ -141,58 +155,131 @@
       var p = function (x) { return (x < 10 ? "0" : "") + x; };
       return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
     }
+    function showToast(text) {
+      var t = g("toast");
+      t.textContent = text;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1200);
+    }
 
-    function parseOrders(s) {
-      var clean = String(s || "").replace(/\s+/g, "");
-      if (!clean) return { sum: 0, count: 0 };
-      var arr = clean.split("+");
-      var sum = 0, count = 0;
-      for (var i = 0; i < arr.length; i++) {
-        if (!arr[i]) continue;
-        var v = parseFloat(arr[i].replace(",", "."));
-        if (!isNaN(v)) { sum += v; count++; }
+    function addOrder(val) {
+      var num = parseFloat(String(val).replace(",", "."));
+      if (isNaN(num)) return;
+      orders.push(num);
+      onAnyChange();
+    }
+
+    function commitOrderInput() {
+      var inp = g("orderEntryInput");
+      var raw = String(inp.value || "").trim();
+      if (!raw) return;
+      var parts = raw.split("+");
+      var added = false;
+      for (var i = 0; i < parts.length; i++) {
+        var n = parseFloat(parts[i].replace(",", "."));
+        if (!isNaN(n)) { orders.push(n); added = true; }
       }
-      return { sum: sum, count: count };
+      inp.value = "";
+      if (added) onAnyChange();
+      inp.focus();
+    }
+
+    function handleOrderKey(e) {
+      if (e.key === "Enter" || e.keyCode === 13) {
+        e.preventDefault();
+        commitOrderInput();
+      }
+    }
+
+    function undoOrClear() {
+      if (orders.length > 0) {
+        orders.pop();
+        onAnyChange();
+      } else {
+        g("orderEntryInput").value = "";
+      }
+    }
+
+    function reset5G() { g("g5Input").value = "6"; onAnyChange(); }
+
+    function newShift() {
+      orders = [];
+      g("orderEntryInput").value = "";
+      g("gasInput").value = "0";
+      g("g5Input").value = "6";
+      g("wStartInput").value = "";
+      g("wEndInput").value = "";
+      onAnyChange();
     }
 
     function calc() {
-      var o = parseOrders(g("ordersInput").value);
+      var sum = 0;
+      for (var i = 0; i < orders.length; i++) sum += orders[i];
       var gas = parseFloat(g("gasInput").value) || 0;
       var g5 = parseFloat(g("g5Input").value) || 0;
       var ws = parseFloat(g("wStartInput").value) || 0;
       var we = parseFloat(g("wEndInput").value) || 0;
       var wd = ws - we;
-      var net = o.sum - gas - g5 - wd;
+      var net = sum - gas - g5 - wd;
 
-      g("orderCount").textContent = o.count + " đơn";
-      g("ordersTotal").textContent = fmt(o.sum);
+      var exprText = orders.length ? (orders.join("+") + "+") : "Chưa có đơn nào";
+      g("ordersExpr").textContent = exprText;
+      g("orderCount").textContent = orders.length + " đơn";
+      g("ordersTotal").textContent = fmt(sum);
       g("walletDiff").textContent = fmt(wd);
-      g("hint").textContent = o.sum + " - " + gas + " - " + g5 + " - " + wd;
+      g("hint").textContent = sum + " - " + gas + " - " + g5 + " - " + wd;
       g("netTotal").textContent = fmt(net);
       g("netTotal").style.color = net >= 0 ? "#4ade80" : "#f87171";
-      return { date: g("dateInput").value || today(), raw: g("ordersInput").value, sum: o.sum, gas: gas, g5: g5, ws: ws, we: we, wd: wd, net: net };
+
+      return {
+        date: g("dateInput").value || today(),
+        orders: orders.slice(),
+        raw: orders.join("+"),
+        sum: sum, gas: gas, g5: g5, ws: ws, we: we, wd: wd, net: net
+      };
     }
 
-    function addOrder(n) {
-      var cur = g("ordersInput").value.trim();
-      g("ordersInput").value = cur ? (cur + "+" + n) : String(n);
-      calc();
+    function saveDraft(silent) {
+      var draft = {
+        date: g("dateInput").value || today(),
+        orders: orders.slice(),
+        pendingOrder: g("orderEntryInput").value,
+        gas: g("gasInput").value,
+        g5: g("g5Input").value,
+        ws: g("wStartInput").value,
+        we: g("wEndInput").value
+      };
+      try { localStorage.setItem(KEY_DRAFT, JSON.stringify(draft)); } catch (e) {}
+      g("saveStatus").textContent = "Đã tự lưu nháp lúc " + new Date().toTimeString().slice(0, 5);
+      if (!silent) showToast("Đã tự lưu nháp");
     }
-    function clearOrders() { g("ordersInput").value = ""; calc(); }
-    function reset5G() { g("g5Input").value = "6"; calc(); }
-    function newShift() {
-      g("ordersInput").value = "";
-      g("gasInput").value = "0";
-      g("g5Input").value = "6";
-      g("wStartInput").value = "";
-      g("wEndInput").value = "";
+
+    function loadDraft() {
+      try {
+        var raw = localStorage.getItem(KEY_DRAFT);
+        if (!raw) return;
+        var d = JSON.parse(raw);
+        if (d.date) g("dateInput").value = d.date;
+        if (Array.isArray(d.orders)) orders = d.orders.filter(function (x) { return typeof x === "number" && !isNaN(x); });
+        if (d.pendingOrder != null) g("orderEntryInput").value = d.pendingOrder;
+        if (d.gas != null) g("gasInput").value = d.gas;
+        if (d.g5 != null) g("g5Input").value = d.g5;
+        if (d.ws != null) g("wStartInput").value = d.ws;
+        if (d.we != null) g("wEndInput").value = d.we;
+      } catch (e) {}
+    }
+
+    function onAnyChange() {
       calc();
+      saveDraft(true);
     }
 
     function getList() {
-      try { return JSON.parse(localStorage.getItem(KEY) || "[]"); }
+      try { return JSON.parse(localStorage.getItem(KEY_HISTORY) || "[]"); }
       catch (e) { return []; }
     }
+
     function render() {
       var list = getList();
       g("hCount").textContent = list.length + " ca";
@@ -206,20 +293,25 @@
       }
       g("hList").innerHTML = html;
     }
+
     function saveShift() {
+      commitOrderInput();
       var d = calc();
       var list = getList();
       list.unshift(d);
-      localStorage.setItem(KEY, JSON.stringify(list));
+      localStorage.setItem(KEY_HISTORY, JSON.stringify(list));
       render();
-      alert("Đã lưu ca!");
+      saveDraft(true);
+      showToast("Đã lưu ca!");
     }
+
     function delItem(i) {
       var list = getList();
       list.splice(i, 1);
-      localStorage.setItem(KEY, JSON.stringify(list));
+      localStorage.setItem(KEY_HISTORY, JSON.stringify(list));
       render();
     }
+
     function exportCSV() {
       var list = getList();
       if (!list.length) { alert("Chưa có dữ liệu."); return; }
@@ -235,7 +327,13 @@
       a.click();
     }
 
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) saveDraft(true);
+    });
+    window.addEventListener("pagehide", function () { saveDraft(true); });
+
     g("dateInput").value = today();
+    loadDraft();
     calc();
     render();
   </script>
