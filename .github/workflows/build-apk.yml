@@ -32,6 +32,14 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Generate Android app icon
+        run: |
+          if [ -f icon.png ]; then
+            mkdir -p assets
+            cp icon.png assets/icon.png
+            npx @capacitor/assets generate --android --iconBackgroundColor '#0F172A' --iconBackgroundColorDark '#0F172A'
+          fi
+
       - name: Lock screen orientation to Portrait
         run: |
           sed -i 's/<activity /<activity android:screenOrientation="portrait" /g' android/app/src/main/AndroidManifest.xml
