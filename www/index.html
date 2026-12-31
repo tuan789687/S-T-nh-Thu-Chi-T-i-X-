@@ -14,13 +14,35 @@
     header p { margin: 2px 0 0; font-size: 12px; color: #cbd5e1; }
     .card { background: #fff; margin: 12px; padding: 14px; border-radius: 14px; border: 1px solid #e2e8f0; }
     .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: #64748b; }
+    .badges { display: flex; gap: 6px; }
     .badge { background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 999px; }
+    .badge-ngoai { background: #ffedd5; color: #c2410c; padding: 2px 8px; border-radius: 999px; }
     input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 16px; color: #0f172a; background: #fff; }
-    .entry-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-    .expr-box { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #f8fafc; border: 1px dashed #cbd5e1; font-size: 14px; font-weight: 700; color: #334155; word-break: break-all; }
-    .qgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
-    .qbtn { padding: 10px 0; border-radius: 10px; border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d; font-weight: 700; font-size: 14px; }
-    .qbtn.del { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .dual-btn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .big-btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 15px 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn-app { background: #15803d; }
+    .btn-ngoai { background: #ea580c; }
+    .btn-undo {
+      margin-top: 8px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #fecaca;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .expr-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #f8fafc; border: 1px dashed #cbd5e1; font-size: 14px; font-weight: 700; color: #334155; word-break: break-word; min-height: 40px; }
     .sum-green { margin-top: 12px; background: #15803d; color: #fff; padding: 14px 16px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
     .sum-green .v { font-size: 24px; }
     .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -28,7 +50,6 @@
     .net { background: #0f172a; color: #fff; margin: 12px; padding: 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; }
     .net .v { font-size: 28px; font-weight: 800; color: #4ade80; }
     .btn { border: 1px solid #cbd5e1; background: #fff; color: #0f172a; border-radius: 10px; padding: 10px 12px; font-weight: 700; font-size: 14px; }
-    .btn-green { background: #15803d; color: #fff; border-color: #15803d; padding: 12px 14px; }
     .btn-dark { background: #0f172a; color: #fff; border-color: #0f172a; }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
     .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 12px 12px; }
@@ -52,29 +73,24 @@
 
     <div class="card">
       <div class="row"><span>1. NGÀY GIAO HÀNG</span></div>
-      <input type="date" id="dateInput" onchange="onAnyChange()" />
+      <input type="date" id="dateInput" onchange="onDateChange()" />
     </div>
 
     <div class="card">
       <div class="row">
-        <span>2. NHẬP TIỀN TỪNG ĐƠN (BÀN PHÍM SỐ)</span>
-        <span class="badge" id="orderCount">0 đơn</span>
+        <span>2. NHẬP TIỀN TỪNG ĐƠN (K)</span>
+        <div class="badges">
+          <span class="badge" id="appCountBadge">App: 0</span>
+          <span class="badge-ngoai" id="ngoaiCountBadge">Ngoài: 0</span>
+        </div>
       </div>
-      <div class="entry-row">
-        <input type="number" id="orderEntryInput" inputmode="decimal" step="any" placeholder="Nhập tiền 1 đơn rồi bấm + / Enter" onkeydown="handleOrderKey(event)" />
-        <button class="btn btn-green" type="button" onclick="commitOrderInput()">+ Đơn</button>
+      <input type="number" id="orderEntryInput" inputmode="decimal" step="any" placeholder="Nhập số tiền 1 đơn..." onkeydown="handleOrderKey(event)" />
+      <div class="dual-btn">
+        <button class="big-btn btn-app" type="button" onclick="commitOrder('app')">+ Đơn app</button>
+        <button class="big-btn btn-ngoai" type="button" onclick="commitOrder('ngoai')">+ Đơn ngoài</button>
       </div>
+      <button class="btn-undo" type="button" onclick="undoOrClear()">Xóa 1 đơn vừa nhập</button>
       <div class="expr-box" id="ordersExpr">Chưa có đơn nào</div>
-      <div class="qgrid">
-        <button class="qbtn" type="button" onclick="addOrder(10)">+10</button>
-        <button class="qbtn" type="button" onclick="addOrder(15)">+15</button>
-        <button class="qbtn" type="button" onclick="addOrder(20)">+20</button>
-        <button class="qbtn" type="button" onclick="addOrder(25)">+25</button>
-        <button class="qbtn" type="button" onclick="addOrder(30)">+30</button>
-        <button class="qbtn" type="button" onclick="addOrder(35)">+35</button>
-        <button class="qbtn" type="button" onclick="addOrder(50)">+50</button>
-        <button class="qbtn del" type="button" onclick="undoOrClear()">Xóa 1 đơn</button>
-      </div>
       <div class="sum-green">
         <span>TỔNG THU CÁC ĐƠN</span>
         <span class="v" id="ordersTotal">0k</span>
@@ -86,7 +102,7 @@
       <div class="g2">
         <div>
           <div class="row"><span>Xăng</span></div>
-          <input type="number" id="gasInput" inputmode="decimal" value="0" oninput="onAnyChange()" />
+          <input type="number" id="gasInput" inputmode="decimal" placeholder="0" oninput="onAnyChange()" />
         </div>
         <div>
           <div class="row">
@@ -143,9 +159,10 @@
       b.textContent = "Lỗi JS: " + msg;
     };
 
-    var KEY_HISTORY = "so_thu_chi_v2";
-    var KEY_DRAFT = "so_thu_chi_draft_v2";
+    var KEY_HISTORY = "so_thu_chi_v3";
+    var KEY_DRAFT = "so_thu_chi_draft_v3";
     var orders = [];
+    var manualDate = false;
     var toastTimer = null;
 
     function g(id) { return document.getElementById(id); }
@@ -163,32 +180,39 @@
       toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1200);
     }
 
-    function addOrder(val) {
-      var num = parseFloat(String(val).replace(",", "."));
-      if (isNaN(num)) return;
-      orders.push(num);
-      onAnyChange();
+    function normalizeOrder(item) {
+      if (typeof item === "number" && !isNaN(item)) {
+        return { amount: item, type: "app" };
+      }
+      if (item && typeof item === "object") {
+        var amt = parseFloat(item.amount);
+        if (!isNaN(amt)) {
+          return { amount: amt, type: item.type === "ngoai" ? "ngoai" : "app" };
+        }
+      }
+      return null;
     }
 
-    function commitOrderInput() {
+    function commitOrder(type) {
       var inp = g("orderEntryInput");
       var raw = String(inp.value || "").trim();
-      if (!raw) return;
-      var parts = raw.split("+");
-      var added = false;
-      for (var i = 0; i < parts.length; i++) {
-        var n = parseFloat(parts[i].replace(",", "."));
-        if (!isNaN(n)) { orders.push(n); added = true; }
+      if (!raw) {
+        inp.focus();
+        return;
       }
+      var num = parseFloat(raw.replace(",", "."));
+      if (isNaN(num)) return;
+      orders.push({ amount: num, type: type === "ngoai" ? "ngoai" : "app" });
       inp.value = "";
-      if (added) onAnyChange();
+      onAnyChange();
+      showToast(type === "ngoai" ? "Đã thêm đơn ngoài" : "Đã thêm đơn app");
       inp.focus();
     }
 
     function handleOrderKey(e) {
       if (e.key === "Enter" || e.keyCode === 13) {
         e.preventDefault();
-        commitOrderInput();
+        commitOrder("app");
       }
     }
 
@@ -196,6 +220,7 @@
       if (orders.length > 0) {
         orders.pop();
         onAnyChange();
+        showToast("Đã xóa 1 đơn");
       } else {
         g("orderEntryInput").value = "";
       }
@@ -203,10 +228,17 @@
 
     function reset5G() { g("g5Input").value = "6"; onAnyChange(); }
 
+    function onDateChange() {
+      manualDate = (g("dateInput").value && g("dateInput").value !== today());
+      onAnyChange();
+    }
+
     function newShift() {
       orders = [];
+      manualDate = false;
+      g("dateInput").value = today();
       g("orderEntryInput").value = "";
-      g("gasInput").value = "0";
+      g("gasInput").value = "";
       g("g5Input").value = "6";
       g("wStartInput").value = "";
       g("wEndInput").value = "";
@@ -214,8 +246,19 @@
     }
 
     function calc() {
-      var sum = 0;
-      for (var i = 0; i < orders.length; i++) sum += orders[i];
+      var sum = 0, appCount = 0, ngoaiCount = 0;
+      var parts = [];
+      for (var i = 0; i < orders.length; i++) {
+        var o = orders[i];
+        sum += o.amount;
+        if (o.type === "ngoai") {
+          ngoaiCount++;
+          parts.push(o.amount + "(Ngoài)");
+        } else {
+          appCount++;
+          parts.push(o.amount + "(App)");
+        }
+      }
       var gas = parseFloat(g("gasInput").value) || 0;
       var g5 = parseFloat(g("g5Input").value) || 0;
       var ws = parseFloat(g("wStartInput").value) || 0;
@@ -223,9 +266,9 @@
       var wd = ws - we;
       var net = sum - gas - g5 - wd;
 
-      var exprText = orders.length ? (orders.join("+") + "+") : "Chưa có đơn nào";
-      g("ordersExpr").textContent = exprText;
-      g("orderCount").textContent = orders.length + " đơn";
+      g("ordersExpr").textContent = parts.length ? parts.join(" + ") : "Chưa có đơn nào";
+      g("appCountBadge").textContent = "App: " + appCount;
+      g("ngoaiCountBadge").textContent = "Ngoài: " + ngoaiCount;
       g("ordersTotal").textContent = fmt(sum);
       g("walletDiff").textContent = fmt(wd);
       g("hint").textContent = sum + " - " + gas + " - " + g5 + " - " + wd;
@@ -235,7 +278,9 @@
       return {
         date: g("dateInput").value || today(),
         orders: orders.slice(),
-        raw: orders.join("+"),
+        raw: parts.join(" + "),
+        appCount: appCount,
+        ngoaiCount: ngoaiCount,
         sum: sum, gas: gas, g5: g5, ws: ws, we: we, wd: wd, net: net
       };
     }
@@ -243,6 +288,7 @@
     function saveDraft(silent) {
       var draft = {
         date: g("dateInput").value || today(),
+        manualDate: manualDate,
         orders: orders.slice(),
         pendingOrder: g("orderEntryInput").value,
         gas: g("gasInput").value,
@@ -260,10 +306,18 @@
         var raw = localStorage.getItem(KEY_DRAFT);
         if (!raw) return;
         var d = JSON.parse(raw);
-        if (d.date) g("dateInput").value = d.date;
-        if (Array.isArray(d.orders)) orders = d.orders.filter(function (x) { return typeof x === "number" && !isNaN(x); });
+        if (d.manualDate && d.date) {
+          g("dateInput").value = d.date;
+          manualDate = true;
+        } else {
+          g("dateInput").value = today();
+          manualDate = false;
+        }
+        if (Array.isArray(d.orders)) {
+          orders = d.orders.map(normalizeOrder).filter(Boolean);
+        }
         if (d.pendingOrder != null) g("orderEntryInput").value = d.pendingOrder;
-        if (d.gas != null) g("gasInput").value = d.gas;
+        if (d.gas != null && d.gas !== "0" && d.gas !== 0) g("gasInput").value = d.gas;
         if (d.g5 != null) g("g5Input").value = d.g5;
         if (d.ws != null) g("wStartInput").value = d.ws;
         if (d.we != null) g("wEndInput").value = d.we;
@@ -295,7 +349,7 @@
     }
 
     function saveShift() {
-      commitOrderInput();
+      if (g("orderEntryInput").value.trim()) commitOrder("app");
       var d = calc();
       var list = getList();
       list.unshift(d);
@@ -315,10 +369,10 @@
     function exportCSV() {
       var list = getList();
       if (!list.length) { alert("Chưa có dữ liệu."); return; }
-      var lines = ["Ngay,Don,Tong_don_k,Xang_k,5G_k,Vi_dau_k,Vi_cuoi_k,Tong_vi_k,Thuc_thu_k"];
+      var lines = ["Ngay,Don,So_don_app,So_don_ngoai,Tong_don_k,Xang_k,5G_k,Vi_dau_k,Vi_cuoi_k,Tong_vi_k,Thuc_thu_k"];
       for (var i = 0; i < list.length; i++) {
         var x = list[i];
-        lines.push([x.date, '"' + (x.raw || "").replace(/"/g, '""') + '"', x.sum, x.gas, x.g5, x.ws, x.we, x.wd, x.net].join(","));
+        lines.push([x.date, '"' + (x.raw || "").replace(/"/g, '""') + '"', x.appCount || 0, x.ngoaiCount || 0, x.sum, x.gas, x.g5, x.ws, x.we, x.wd, x.net].join(","));
       }
       var blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       var a = document.createElement("a");
@@ -328,7 +382,12 @@
     }
 
     document.addEventListener("visibilitychange", function () {
-      if (document.hidden) saveDraft(true);
+      if (document.hidden) {
+        saveDraft(true);
+      } else if (!manualDate) {
+        g("dateInput").value = today();
+        calc();
+      }
     });
     window.addEventListener("pagehide", function () { saveDraft(true); });
 
