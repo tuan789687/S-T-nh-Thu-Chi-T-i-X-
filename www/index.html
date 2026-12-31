@@ -43,7 +43,13 @@
       cursor: pointer;
     }
     .expr-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #f8fafc; border: 1px dashed #cbd5e1; font-size: 14px; font-weight: 700; color: #334155; word-break: break-word; min-height: 40px; }
-    .sum-green { margin-top: 12px; background: #15803d; color: #fff; padding: 14px 16px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .sum-split { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sum-box { border-radius: 12px; padding: 12px 14px; font-weight: 700; display: flex; flex-direction: column; gap: 4px; }
+    .sum-box.app-box { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
+    .sum-box.ngoai-box { background: #fff7ed; border: 1px solid #fed7aa; color: #c2410c; }
+    .sum-box span { font-size: 12px; }
+    .sum-box strong { font-size: 20px; font-weight: 800; }
+    .sum-green { margin-top: 10px; background: #15803d; color: #fff; padding: 14px 16px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
     .sum-green .v { font-size: 24px; }
     .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .sub { margin-top: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; font-weight: 700; }
@@ -91,6 +97,16 @@
       </div>
       <button class="btn-undo" type="button" onclick="undoOrClear()">Xóa 1 đơn vừa nhập</button>
       <div class="expr-box" id="ordersExpr">Chưa có đơn nào</div>
+      <div class="sum-split">
+        <div class="sum-box app-box">
+          <span>TỔNG ĐƠN APP</span>
+          <strong id="appTotal">0k</strong>
+        </div>
+        <div class="sum-box ngoai-box">
+          <span>TỔNG ĐƠN NGOÀI</span>
+          <strong id="ngoaiTotal">0k</strong>
+        </div>
+      </div>
       <div class="sum-green">
         <span>TỔNG THU CÁC ĐƠN</span>
         <span class="v" id="ordersTotal">0k</span>
@@ -246,19 +262,21 @@
     }
 
     function calc() {
-      var sum = 0, appCount = 0, ngoaiCount = 0;
+      var appSum = 0, ngoaiSum = 0, appCount = 0, ngoaiCount = 0;
       var parts = [];
       for (var i = 0; i < orders.length; i++) {
         var o = orders[i];
-        sum += o.amount;
         if (o.type === "ngoai") {
           ngoaiCount++;
+          ngoaiSum += o.amount;
           parts.push(o.amount + "(Ngoài)");
         } else {
           appCount++;
+          appSum += o.amount;
           parts.push(o.amount + "(App)");
         }
       }
+      var sum = appSum + ngoaiSum;
       var gas = parseFloat(g("gasInput").value) || 0;
       var g5 = parseFloat(g("g5Input").value) || 0;
       var ws = parseFloat(g("wStartInput").value) || 0;
@@ -269,6 +287,8 @@
       g("ordersExpr").textContent = parts.length ? parts.join(" + ") : "Chưa có đơn nào";
       g("appCountBadge").textContent = "App: " + appCount;
       g("ngoaiCountBadge").textContent = "Ngoài: " + ngoaiCount;
+      g("appTotal").textContent = fmt(appSum);
+      g("ngoaiTotal").textContent = fmt(ngoaiSum);
       g("ordersTotal").textContent = fmt(sum);
       g("walletDiff").textContent = fmt(wd);
       g("hint").textContent = sum + " - " + gas + " - " + g5 + " - " + wd;
@@ -281,6 +301,8 @@
         raw: parts.join(" + "),
         appCount: appCount,
         ngoaiCount: ngoaiCount,
+        appSum: appSum,
+        ngoaiSum: ngoaiSum,
         sum: sum, gas: gas, g5: g5, ws: ws, we: we, wd: wd, net: net
       };
     }
@@ -342,7 +364,7 @@
       for (var i = 0; i < list.length; i++) {
         var it = list[i];
         html += '<div class="h-item"><div><strong>' + it.date + '</strong> · <span style="color:#15803d;font-weight:700;">' + fmt(it.net) + '</span>' +
-                '<div class="muted">Đơn: ' + (it.raw || 0) + ' (' + fmt(it.sum) + ') · Xăng ' + it.gas + ' · 5G ' + it.g5 + ' · Ví ' + it.ws + '-' + it.we + '</div></div>' +
+                '<div class="muted">Đơn: ' + (it.raw || 0) + ' (App ' + fmt(it.appSum || 0) + ' · Ngoài ' + fmt(it.ngoaiSum || 0) + ' · Tổng ' + fmt(it.sum) + ') · Xăng ' + it.gas + ' · 5G ' + it.g5 + ' · Ví ' + it.ws + '-' + it.we + '</div></div>' +
                 '<button class="btn btn-sm" type="button" style="background:#fee2e2;color:#b91c1c;border-color:#fecaca;" onclick="delItem(' + i + ')">Xóa</button></div>';
       }
       g("hList").innerHTML = html;
@@ -369,10 +391,10 @@
     function exportCSV() {
       var list = getList();
       if (!list.length) { alert("Chưa có dữ liệu."); return; }
-      var lines = ["Ngay,Don,So_don_app,So_don_ngoai,Tong_don_k,Xang_k,5G_k,Vi_dau_k,Vi_cuoi_k,Tong_vi_k,Thuc_thu_k"];
+      var lines = ["Ngay,Don,So_don_app,So_don_ngoai,Tong_don_app_k,Tong_don_ngoai_k,Tong_don_k,Xang_k,5G_k,Vi_dau_k,Vi_cuoi_k,Tong_vi_k,Thuc_thu_k"];
       for (var i = 0; i < list.length; i++) {
         var x = list[i];
-        lines.push([x.date, '"' + (x.raw || "").replace(/"/g, '""') + '"', x.appCount || 0, x.ngoaiCount || 0, x.sum, x.gas, x.g5, x.ws, x.we, x.wd, x.net].join(","));
+        lines.push([x.date, '"' + (x.raw || "").replace(/"/g, '""') + '"', x.appCount || 0, x.ngoaiCount || 0, x.appSum || 0, x.ngoaiSum || 0, x.sum, x.gas, x.g5, x.ws, x.we, x.wd, x.net].join(","));
       }
       var blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       var a = document.createElement("a");
